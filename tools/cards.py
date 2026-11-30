@@ -63,7 +63,7 @@ CSS = f'''
 *{{margin:0;padding:0;box-sizing:border-box}}
 html,body{{width:1200px;height:1200px;overflow:hidden}}
 body{{font-family:Nunito;color:var(--fg);position:relative}}
-.wrap{{position:absolute;inset:0;padding:78px 88px 0 88px;display:flex;flex-direction:column}}
+.wrap{{position:absolute;inset:0;z-index:1;padding:78px 88px 0 88px;display:flex;flex-direction:column}}
 .eyebrow{{font-weight:800;font-size:24px;letter-spacing:4px;text-transform:uppercase;margin-bottom:22px;display:flex;align-items:center;gap:16px}}
 .eyebrow::before{{content:"";width:46px;height:5px;border-radius:3px;background:var(--acc)}}
 h1{{font-family:Lora;font-weight:700;font-size:78px;line-height:1.07;letter-spacing:-0.5px}}
@@ -150,6 +150,17 @@ h1{{font-family:Lora;font-weight:700;font-size:78px;line-height:1.07;letter-spac
 /* ---- photo ---- */
 .photo{{position:absolute;inset:0;background-size:cover;background-position:center}}
 .shade{{position:absolute;inset:0;background:linear-gradient(175deg,rgba(10,22,40,.30) 0%,rgba(10,22,40,.48) 38%,rgba(10,22,40,.92) 80%)}}
+
+/* ---- texture, depth, hand-drawn accent & light brand-mark footer (added 30 Nov 2026) ---- */
+.grain{{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.06;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}}
+.blob{{position:absolute;width:780px;height:780px;border-radius:50%;filter:blur(100px);opacity:.20;background:var(--acc);pointer-events:none;z-index:0}}
+.blob.b2{{width:520px;height:520px;opacity:.13;background:var(--fg);filter:blur(120px)}}
+.foot.mark{{height:116px;background:transparent;display:flex;align-items:center;gap:26px;margin:0;padding:14px 0 36px;border-top:2px solid var(--line)}}
+.mark .lgpill{{background:#fff;border-radius:16px;padding:10px 20px;gap:22px;display:flex;align-items:center}}
+.mark .lg{{height:46px;width:auto;display:block}}
+.mark .web{{font-weight:800;font-size:23px;color:var(--fg);opacity:.92;margin-left:auto;letter-spacing:.3px}}
+.quote .hl{{position:relative;white-space:nowrap}}
+.quote .hl::after{{content:"";position:absolute;left:-1%;right:-1%;bottom:-10px;height:11px;border-radius:7px;background:var(--acc);opacity:.52;transform:rotate(-1.1deg)}}
 '''
 
 CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -171,6 +182,8 @@ def toplogos():
     return f'<div class="toplogos">{_logos(True)}</div>' if FOOTER == 'top' else ''
 def foot():
     s = FOOTER
+    if s == 'mark':    # light brand mark: logos pill + website only (no QR / phone bar)
+        return f'<div class="foot mark">{_logos(True)}<div class="web">www.globalbookkeepingservices.com</div></div>'
     if s == 'top':     # logos sit at the top of the card; slim contact line + QR at the bottom
         return f'<div class="foot line">{_contacts("crowc")}{QRW()}</div>'
     if s == 'tint':    # dark footer in the theme's deep colour, logos on a white pill
@@ -179,10 +192,20 @@ def foot():
         return f'<div class="foot float">{QRW()}<div class="fr">{_contacts()}{_logos()}</div></div>'
     return f'<div class="foot">{QRW()}<div class="fr">{_contacts()}{_logos()}</div></div>'
 
-def page(body, th, extra_css=''):
+def page(body, th, extra_css='', blob=True):
     root = (f':root{{--acc:{th["accent"]};--ink:{th["ink"]};--soft:{th["soft"]};--line:{th["line"]};--fg:{th["fg"]};--mut:{th["mut"]};'
             f'--mut2:{th["mut2"]};--deep:{th["deep"]};--fic:{th["fic"]}}}body{{background:{th["bg"]}}}')
-    return f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{root}{extra_css}</style></head><body>{body}</body></html>'
+    deco = '<div class="grain"></div>'
+    if blob:
+        import hashlib
+        h = int(hashlib.md5(th['bg'].encode()).hexdigest(), 16)
+        bx = -260 + (h % 5) * 380          # main blob x: -260..1260
+        by = -300 + ((h >> 7) % 4) * 320    # main blob y
+        cx = 300 + ((h >> 13) % 4) * 240    # second blob x
+        cy = 520 + ((h >> 19) % 3) * 230    # second blob y
+        deco += (f'<div class="blob" style="left:{bx}px;top:{by}px"></div>'
+                 f'<div class="blob b2" style="left:{cx}px;top:{cy}px"></div>')
+    return f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}{root}{extra_css}</style></head><body>{deco}{body}</body></html>'
 
 def eb_html(c):
     return f'<div class="eyebrow">{e(c["eyebrow"])}</div>' if c.get('eyebrow') else ''
@@ -246,7 +269,7 @@ def card(c):
         body = (f'<div class="photo" style="background-image:url(data:image/jpeg;base64,{img})"></div><div class="shade"></div>'
                 f'<div class="wrap"><div class="main" style="justify-content:flex-end;padding-bottom:40px">{eb}<h1>{e(c["headline"])}</h1>'
                 f'{("<div class=sub>"+e(c["sub"])+"</div>") if c.get("sub") else ""}</div>{foot()}</div>')
-        return page(body, th)
+        return page(body, th, blob=False)
 
     if k == 'holiday':
         import random
@@ -262,7 +285,7 @@ def card(c):
         css = ('body{background:radial-gradient(900px 700px at 50% 38%,#5A2A10 0%,#3A1A0A 100%)}'
                'h1{font-size:118px;text-align:center;color:#FFF3DC;max-width:none}.sub{text-align:center;color:#F7D9A8;max-width:none}')
         body = f'{leaves}<div class="wrap"><div class="main" style="align-items:center;text-align:center">{eb}<h1>{e(c["headline"])}</h1><div class="sub">{e(c["sub"])}</div></div>{foot()}</div>'
-        return page(body, th, css)
+        return page(body, th, css, blob=False)
 
     raise ValueError(k)
 
