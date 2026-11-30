@@ -15,7 +15,13 @@ Every card: "kind", "theme", "footer", optional "eyebrow". "|" in a headline for
          tint  (strip in the theme's deep colour, logos on a white pill)
          float (rounded floating card: logos left, contacts, QR right)
          top   (logos pill at the TOP of the card; slim contact line + QR at the bottom)
+         mark  (LIGHT: logos pill + website only, no QR / phone bar — cleanest, most "designed")
   photo and holiday cards use band/tint/float only and always a dark ground.
+  Use the lighter `mark` footer on most posts for a less templated look; put the full-contact
+  footer (band/tint/float/top) on ~1 post a week. Each post should look unique (Chirag, 30 Nov 2026).
+
+Every non-photo card automatically gets subtle film grain, soft depth blobs (accent colour,
+placed per-theme) and, on quote highlights, a hand-drawn underline. No fields needed.
 - bignum    one figure: "headline", "num", "label".  Two figures: "headline", "stats": [[num, label], [num, label]]
 - checklist "headline", "items": [3-5 short lines]
 - split     "headline" + "photo": "hero-*.jpg" (+ optional "sub"), or "headline" + "items": [3-5 chips]
