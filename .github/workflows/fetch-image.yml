@@ -1,0 +1,84 @@
+name: Fetch image
+
+# Fetches ONE image URL (Unsplash only) and commits it under tools/assets/.
+# Triggered by the scheduled-task session via `gh workflow run`, because the
+# sandbox network can't reach images.unsplash.com directly. The scheduled
+# task then `git pull`s the committed file and composites the LinkedIn card
+# around it. See linkedin/content-plan.md "Images" for the pipeline.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'Public image URL (must be on images.unsplash.com or the Unsplash S3 mirror)'
+        required: true
+      dest:
+        description: 'Destination path inside the repo (must match tools/assets/hero-*.jpg)'
+        required: true
+      attribution:
+        description: 'Attribution line: "Photo: <photographer> on Unsplash — <photo page URL>"'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate inputs
+        env:
+          URL:  ${{ inputs.url }}
+          DEST: ${{ inputs.dest }}
+        run: |
+          set -eu
+          case "$URL" in
+            https://images.unsplash.com/*) ;;
+            https://s3.us-west-2.amazonaws.com/images.unsplash.com/*) ;;
+            *) echo "::error::URL host not allowed: $URL"; exit 1 ;;
+          esac
+          case "$DEST" in
+            tools/assets/hero-*.jpg) ;;
+            *) echo "::error::DEST must match tools/assets/hero-*.jpg, got: $DEST"; exit 1 ;;
+          esac
+          # No path traversal, no absolute path.
+          case "$DEST" in
+            *..*|/*) echo "::error::DEST has disallowed characters: $DEST"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v4
+
+      - name: Fetch image
+        env:
+          URL:  ${{ inputs.url }}
+          DEST: ${{ inputs.dest }}
+        run: |
+          set -eu
+          mkdir -p tools/assets
+          curl -fsSL --max-time 30 --max-filesize 20000000 -o "$DEST" "$URL"
+          # Validate it's actually a JPEG.
+          file "$DEST" | grep -iq 'jpeg image data' || { echo "::error::Not a JPEG: $(file "$DEST")"; rm -f "$DEST"; exit 1; }
+          echo "Saved $(stat -c%s "$DEST") bytes to $DEST"
+
+      - name: Commit and push
+        env:
+          DEST: ${{ inputs.dest }}
+          URL:  ${{ inputs.url }}
+          ATTR: ${{ inputs.attribution }}
+        run: |
+          set -eu
+          git config user.name "li-bot"
+          git config user.email "godfather1616@users.noreply.github.com"
+          git add "$DEST"
+          if git diff --cached --quiet; then
+            echo "No change for $DEST (bytes identical)."
+            exit 0
+          fi
+          # Use a message file so the attribution line is not shell-interpreted.
+          {
+            printf 'Add hero image: %s\n\n' "$DEST"
+            printf 'Source: %s\n' "$URL"
+            printf '%s\n' "$ATTR"
+          } > /tmp/commit-msg.txt
+          git commit -F /tmp/commit-msg.txt
+          git push
