@@ -1,0 +1,10 @@
+{
+  "note": "Ledger of photos already used in a published LinkedIn card. Before using any Unsplash photo, check its id here and SKIP if present — a shot must never appear twice (Chirag, 19 Dec 2026). Record each photo the moment it goes into a scheduled post: its Unsplash id (unsplashId) when freshly pulled, plus the local hero filename. Reused library heroes with no known Unsplash id are tracked by file.",
+  "used": [
+    { "unsplashId": "Av2z_tkjDOQ", "file": "hero-construction-site.jpg", "usedOn": "2026-12-23", "post": "construction-year-end", "photographer": "Artin Ghorbani" },
+    { "unsplashId": "KYlAZXnvzzQ", "file": "hero-christmas.jpg", "usedOn": "2026-12-25", "post": "christmas", "photographer": "Alexandra Lee" },
+    { "unsplashId": "wlPGn504tuk", "file": "hero-coffee-calm.jpg", "usedOn": "2026-12-26", "post": "boxing-day", "photographer": "Julian" },
+    { "unsplashId": null, "file": "hero-bookkeeping.jpg", "usedOn": "2026-12-22", "post": "us-sales-tax-nexus", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-laptop-desk.jpg", "usedOn": "2026-12-24", "post": "canada-catch-up", "photographer": "existing library asset" }
+  ]
+}
