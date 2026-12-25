@@ -5,6 +5,10 @@
     { "unsplashId": "KYlAZXnvzzQ", "file": "hero-christmas.jpg", "usedOn": "2026-12-25", "post": "christmas", "photographer": "Alexandra Lee" },
     { "unsplashId": "wlPGn504tuk", "file": "hero-coffee-calm.jpg", "usedOn": "2026-12-26", "post": "boxing-day", "photographer": "Julian" },
     { "unsplashId": null, "file": "hero-bookkeeping.jpg", "usedOn": "2026-12-22", "post": "us-sales-tax-nexus", "photographer": "existing library asset" },
-    { "unsplashId": null, "file": "hero-laptop-desk.jpg", "usedOn": "2026-12-24", "post": "canada-catch-up", "photographer": "existing library asset" }
+    { "unsplashId": null, "file": "hero-laptop-desk.jpg", "usedOn": "2026-12-24", "post": "canada-catch-up", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-salestax.jpg", "usedOn": "2026-12-29", "post": "uk-vat-q3", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-catchup.jpg", "usedOn": "2026-12-30", "post": "restaurant-catchup", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-a.jpg", "usedOn": "2026-12-31", "post": "year-end-resolutions", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-b.jpg", "usedOn": "2027-01-01", "post": "new-year", "photographer": "existing library asset" }
   ]
 }
