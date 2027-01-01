@@ -9,6 +9,9 @@
     { "unsplashId": null, "file": "hero-salestax.jpg", "usedOn": "2026-12-29", "post": "uk-vat-q3", "photographer": "existing library asset" },
     { "unsplashId": null, "file": "hero-catchup.jpg", "usedOn": "2026-12-30", "post": "restaurant-catchup", "photographer": "existing library asset" },
     { "unsplashId": null, "file": "hero-a.jpg", "usedOn": "2026-12-31", "post": "year-end-resolutions", "photographer": "existing library asset" },
-    { "unsplashId": null, "file": "hero-b.jpg", "usedOn": "2027-01-01", "post": "new-year", "photographer": "existing library asset" }
+    { "unsplashId": null, "file": "hero-b.jpg", "usedOn": "2027-01-01", "post": "new-year", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-fund.jpg", "usedOn": "2027-01-06", "post": "fund-accounting", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-desk.jpg", "usedOn": "2027-01-07", "post": "uk-self-assessment", "photographer": "existing library asset" },
+    { "unsplashId": null, "file": "hero-whitelabel.jpg", "usedOn": "2027-01-08", "post": "canada-tax-season", "photographer": "existing library asset" }
   ]
 }
